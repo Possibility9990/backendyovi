@@ -12,9 +12,10 @@ const generateToken = (id) => {
 // @route   POST /api/auth/register
 // @access  Public
 const registerUser = asyncHandler(async (req, res) => {
-  const { phoneNumber, password, role, firstName, lastName, email } = req.body;
+  console.log(req.body)
+  const { phone, password, firstName, lastName, email } = req.body;
 
-  const userExists = await User.findOne({ phoneNumber });
+  const userExists = await User.findOne({ phone });
 
   if (userExists) {
     res.status(400);
@@ -22,9 +23,8 @@ const registerUser = asyncHandler(async (req, res) => {
   }
 
   const user = await User.create({
-    phoneNumber,
+    phone,
     password,
-    role,
     firstName,
     lastName,
     email,
@@ -33,8 +33,7 @@ const registerUser = asyncHandler(async (req, res) => {
   if (user) {
     res.status(201).json({
       _id: user._id,
-      phoneNumber: user.phoneNumber,
-      role: user.role,
+      phone: user.phone,
       token: generateToken(user._id),
     });
   } else {
@@ -47,15 +46,15 @@ const registerUser = asyncHandler(async (req, res) => {
 // @route   POST /api/auth/login
 // @access  Public
 const loginUser = asyncHandler(async (req, res) => {
-  const { phoneNumber, password } = req.body;
+  const { phone, password } = req.body;
 
-  const user = await User.findOne({ phoneNumber });
+  const user = await User.findOne({ phone });
 
   if (user && (await user.matchPassword(password))) {
     res.json({
       _id: user._id,
-      phoneNumber: user.phoneNumber,
-      role: user.role,
+      phone: user.phone,
+   
       token: generateToken(user._id),
     });
   } else {
@@ -72,13 +71,12 @@ const getUserProfile = asyncHandler(async (req, res) => {
 
   if (user) {
     res.json({
-      _id: user._id,
-      phoneNumber: user.phoneNumber,
-      role: user.role,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      email: user.email,
-      isVerified: user.isVerified,
+       _id: user._id,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  email: user.email,
+  phone: user.phone,
+  isVerified: user.isVerified,
     });
   } else {
     res.status(404);
